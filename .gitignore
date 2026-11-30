@@ -24,3 +24,7 @@ node_modules
 # firebase emulator
 firestore-debug.log
 *-debug.log
+
+# Claude Code (개인 설정·임시 worktree)
+.claude/settings.local.json
+.claude/worktrees/
