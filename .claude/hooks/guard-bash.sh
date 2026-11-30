@@ -9,7 +9,8 @@ deny() {
   exit 0
 }
 
-if grep -qiE 'duckdns\.org' <<<"$cmd"; then
+# URL 형태일 때만 막는다 (문서·커밋 메시지에 도메인 이름이 나오는 건 허용)
+if grep -qiE '(https?|wss?)://[^[:space:]"'"'"']*duckdns\.org' <<<"$cmd"; then
   deny "배포된 중계서버는 테스트에 쓰지 않는다. 로컬 중계서버(server/, :4000)를 사용할 것. (CLAUDE.md 참고)"
 fi
 
