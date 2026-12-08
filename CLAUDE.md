@@ -63,14 +63,15 @@ CI(`.github/workflows/ci.yml`)의 `web`, `api`, `emulator` 잡은 main 머지 �
 2. **방법:** 관리자가 방법 2~3개와 장단점을 제시하고 사용자가 고른다. → **사용자 승인**
 3. **red:** tester 가 재현 테스트를 쓰고, 명세 위반으로 실패하는지 확인한다.
    관리자가 `.claude/hooks/check-scope.sh red` 통과 후 테스트만 커밋한다.
+   테스트 설정 파일(`playwright.config.ts`, `api/vitest*.config.ts` 중 `test-paths.sh` 목록) 수정이 필요하면: tester 보고 → **사용자 승인** → tester 수정 → 테스트·구현과 분리한 별도 커밋(`check-scope.sh red` 로 검사, 커밋 메시지에 승인 사실 기록).
 4. **green:** implementer 가 수정한다. tester 가 재실행해 전후 수치를 보고한다.
    관리자가 `check-scope.sh green` 통과 후 수정만 커밋한다.
-5. **리뷰:** reviewer 가 명세와 diff 를 검토한다. "수정 필요" 면 4 로 돌아간다.
+5. **리뷰:** reviewer 가 명세와 기준 커밋..HEAD diff 를 검토한다 (관리자가 기준 커밋을 함께 넘김). "수정 필요" 면 4 로 돌아간다.
 6. **검증·PR:** 관리자가 테스트를 직접 다시 실행해 확인하고, PR 본문에 전후 수치를 적는다. 머지는 사람이 한다.
 7. **기록:** `.claude/decisions.md` 에 후보, 고른 것, 고른 사람, 이유, AI 가 틀려서 고친 것을 남긴다.
 
 ### 멈추고 사용자에게 묻는 경우
-- 의존성 추가, 명세 범위 밖 수정이 필요할 때
+- 의존성 추가, 명세 범위 밖 수정이 필요할 때 (승인 후 `package.json`·lock 변경은 관리자가 별도 커밋. green 커밋에는 섞지 않음)
 - tester 나 implementer 가 "테스트가 틀렸다" 고 보고할 때
 - 같은 단계가 두 번 연속 실패할 때
 - 푸시·PR 생성 전

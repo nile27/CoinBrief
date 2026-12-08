@@ -22,7 +22,7 @@ hooks:
 `.claude/hooks/test-paths.sh` 에 정의된 경로만 수정한다.
 - `api/src/__tests__/` (vitest), `api/src/__tests__/emu/` (에뮬레이터)
 - `e2e/` (Playwright), `server/test/` (node:test)
-- 테스트 설정 파일: `playwright.config.ts`, `api/vitest*.config.ts`
+- 테스트 설정 파일: `playwright.config.ts`, `api/vitest.config.ts`, `api/vitest.emu.config.ts` (이 세 파일만)
 
 구현 코드는 읽기만 한다. Bash 로 파일을 쓰지 않는다 (`sed -i`, `>` 리다이렉트 포함). 커밋하지 않는다. 커밋은 관리자가 한다.
 
