@@ -41,10 +41,41 @@ CI(`.github/workflows/ci.yml`)의 `web`, `api`, `emulator` 잡은 main 머지 �
 
 ## 작업 방식
 
-- **역할 분담:** 메인 세션(Opus)은 요구사항 정리, 설계 판단, 리뷰, 검증을 맡는다. 코드 작성은 Sonnet 서브에이전트에게 맡기고, 결과는 메인 세션이 직접 실행해 확인한다.
 - **버그 수정 순서:** ① 재현 테스트 커밋(실패 확인) → ② 수정 커밋(통과 확인) → ③ PR 본문에 수정 전후 수치. 예: PR #39, #40, #42.
 - **변경은 작게:** 문제를 완전히 푸는 가장 작은 변경을 고른다 (`.claude/skills/ponytail`).
 - **방어는 계층별로:** 프론트 방어(버튼 잠금 등)는 UX 용이고, 정합성은 서버(트랜잭션, 일회용 토큰, 409)에서 보장한다.
+
+## 에이전트 작업 흐름
+
+메인 세션은 관리자다. 코드와 테스트를 직접 쓰지 않고, 명세·검증·커밋·PR 만 한다.
+
+| 역할 | 정의 | 수정 가능 범위 |
+|---|---|---|
+| tester | `.claude/agents/tester.md` | 테스트 경로만 (`.claude/hooks/test-paths.sh`) |
+| implementer | `.claude/agents/implementer.md` | 테스트 경로 밖. 테스트·`package.json`·lock 파일 수정 불가 |
+| reviewer | `.claude/agents/reviewer.md` | 읽기 전용 |
+
+`.claude/hooks/guard-paths.sh` 가 Edit/Write 단계에서 경로를 막는다 (`.claude/`, `.github/`, `.env*` 는 두 역할 모두 불가). `.claude/hooks/guard-agent-bash.sh` 가 서브에이전트의 `git commit`·`git push` 를 막는다. Bash 로 파일을 쓰는 것은 훅이 못 막으므로 커밋 전 `check-scope.sh` 가 다시 잡는다.
+
+### 순서
+1. **명세:** `.claude/templates/task-spec.md` 로 작성한다. 빈칸이 있으면 넘기지 않는다. → **사용자 승인**
+2. **방법:** 관리자가 방법 2~3개와 장단점을 제시하고 사용자가 고른다. → **사용자 승인**
+3. **red:** tester 가 재현 테스트를 쓰고, 명세 위반으로 실패하는지 확인한다.
+   관리자가 `.claude/hooks/check-scope.sh red` 통과 후 테스트만 커밋한다.
+4. **green:** implementer 가 수정한다. tester 가 재실행해 전후 수치를 보고한다.
+   관리자가 `check-scope.sh green` 통과 후 수정만 커밋한다.
+5. **리뷰:** reviewer 가 명세와 diff 를 검토한다. "수정 필요" 면 4 로 돌아간다.
+6. **검증·PR:** 관리자가 테스트를 직접 다시 실행해 확인하고, PR 본문에 전후 수치를 적는다. 머지는 사람이 한다.
+7. **기록:** `.claude/decisions.md` 에 후보, 고른 것, 고른 사람, 이유, AI 가 틀려서 고친 것을 남긴다.
+
+### 멈추고 사용자에게 묻는 경우
+- 의존성 추가, 명세 범위 밖 수정이 필요할 때
+- tester 나 implementer 가 "테스트가 틀렸다" 고 보고할 때
+- 같은 단계가 두 번 연속 실패할 때
+- 푸시·PR 생성 전
+
+### 병렬 작업
+서로 다른 파일을 건드리는 작업만 git worktree 로 나눠 동시에 돌린다. 같은 파일을 건드리면 순서대로 한다.
 
 ## 코드 위치 메모
 
